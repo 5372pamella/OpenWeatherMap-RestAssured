@@ -56,4 +56,21 @@ public class WeatherStationTests {
                 .body("id", equalTo(stationId))
                 .body("name", equalTo("Pamella RestAssured QA Station"));
     }
+
+    @Test(dependsOnMethods = "createWeatherStation")
+    public void deleteWeatherStation() {
+
+        String requestPath = BasePath.STATIONS_ENDPOINT + "/" + stationId;
+
+        BaseRequest.getRequest()
+                .when()
+                .delete(requestPath)
+                .then()
+                .statusCode(204);
+        BaseRequest.getRequest()
+                .when()
+                .get(requestPath)
+                .then()
+                .statusCode(404);
+    }
 }
