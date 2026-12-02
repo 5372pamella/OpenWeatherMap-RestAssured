@@ -27,19 +27,34 @@ public class WeatherStationTests {
         System.out.println("Created Station ID: " + stationId);
     }
 
-    @Test
+    @Test(dependsOnMethods = "createWeatherStation")
+    public void updateWeatherStation() {
+
+        String requestPath = BasePath.STATIONS_ENDPOINT + "/" + stationId;
+
+        BaseRequest.getRequest()
+                .body(StationPayload.updateStationPayload())
+                .when()
+                .put(requestPath)
+                .then()
+                .statusCode(200)
+                .body("name", equalTo("Pamella Updated Weather Station"))
+                .body("external_id", equalTo("Pamella_QA_Updated_001"))
+                .body("altitude", equalTo(120));
+    }
+
+    @Test(dependsOnMethods = "updateWeatherStation")
     public void getAllWeatherStations() {
 
         BaseRequest.getRequest()
                 .when()
                 .get(BasePath.STATIONS_ENDPOINT)
                 .then()
-                .log().body()
                 .statusCode(200)
-                .body("name", hasItem("Pamella RestAssured QA Station"));
+                .body("name", hasItem("Pamella Updated Weather Station"));
     }
 
-    @Test
+    @Test(dependsOnMethods = "updateWeatherStation")
     public void getWeatherStationById() {
 
         String requestPath = BasePath.STATIONS_ENDPOINT + "/" + stationId;
@@ -54,10 +69,10 @@ public class WeatherStationTests {
                 .log().body()
                 .statusCode(200)
                 .body("id", equalTo(stationId))
-                .body("name", equalTo("Pamella RestAssured QA Station"));
+                .body("name", equalTo("Pamella Updated Weather Station"));
     }
 
-    @Test(dependsOnMethods = "createWeatherStation")
+    @Test(dependsOnMethods = {"updateWeatherStation", "getAllWeatherStations", "getWeatherStationById"})
     public void deleteWeatherStation() {
 
         String requestPath = BasePath.STATIONS_ENDPOINT + "/" + stationId;
@@ -67,6 +82,7 @@ public class WeatherStationTests {
                 .delete(requestPath)
                 .then()
                 .statusCode(204);
+
         BaseRequest.getRequest()
                 .when()
                 .get(requestPath)

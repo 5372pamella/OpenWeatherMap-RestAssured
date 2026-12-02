@@ -18,4 +18,17 @@ public class StationPayload {
 
         return payload;
     }
+
+    public static Map<String, Object> updateStationPayload() {
+
+        Map<String, Object> payload = new HashMap<>();
+
+        payload.put("external_id", "Pamella_QA_Updated_001");
+        payload.put("name", "Pamella Updated Weather Station");
+        payload.put("latitude", -29.8700);
+        payload.put("longitude", 31.0300);
+        payload.put("altitude", 120);
+
+        return payload;
+    }
 }
