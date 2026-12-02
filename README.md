@@ -1,5 +1,7 @@
 # OpenWeatherMap API Automation Framework
 
+[![OpenWeatherMap API Tests](https://github.com/5372pamella/OpenWeatherMap-RestAssured/actions/workflows/maven.yml/badge.svg)](https://github.com/5372pamella/OpenWeatherMap-RestAssured/actions/workflows/maven.yml)
+
 ## 1. Project Overview
 
 This project is a REST API automation testing framework developed using **Java, RestAssured, and TestNG**.
