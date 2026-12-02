@@ -4,10 +4,9 @@ import commons.BasePath;
 import payloadbuilder.StationPayload;
 import requestbuilder.BaseRequest;
 import org.testng.annotations.Test;
-import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.*;
 
-public class WeatherStationTests {
+public class WeatherStationPositiveTests {
 
     private String stationId;
 
@@ -27,7 +26,7 @@ public class WeatherStationTests {
         System.out.println("Created Station ID: " + stationId);
     }
 
-    @Test(dependsOnMethods = "createWeatherStation")
+    @Test(dependsOnMethods = {"createWeatherStation", "getWeatherStationById"})
     public void updateWeatherStation() {
 
         String requestPath = BasePath.STATIONS_ENDPOINT + "/" + stationId;
@@ -44,6 +43,20 @@ public class WeatherStationTests {
     }
 
     @Test(dependsOnMethods = "updateWeatherStation")
+    public void verifyUpdatedWeatherStation() {
+
+        String requestPath = BasePath.STATIONS_ENDPOINT + "/" + stationId;
+
+        BaseRequest.getRequest()
+                .when()
+                .get(requestPath)
+                .then()
+                .statusCode(200)
+                .body("name", equalTo("Pamella Updated Weather Station"))
+                .body("external_id", equalTo("Pamella_QA_Updated_001"));
+    }
+
+    @Test(dependsOnMethods = "updateWeatherStation")
     public void getAllWeatherStations() {
 
         BaseRequest.getRequest()
@@ -51,10 +64,12 @@ public class WeatherStationTests {
                 .get(BasePath.STATIONS_ENDPOINT)
                 .then()
                 .statusCode(200)
+                .body("$", instanceOf(java.util.List.class))
+                .body("$", not(empty()))
                 .body("name", hasItem("Pamella Updated Weather Station"));
     }
 
-    @Test(dependsOnMethods = "updateWeatherStation")
+    @Test(dependsOnMethods = "createWeatherStation")
     public void getWeatherStationById() {
 
         String requestPath = BasePath.STATIONS_ENDPOINT + "/" + stationId;
@@ -69,7 +84,8 @@ public class WeatherStationTests {
                 .log().body()
                 .statusCode(200)
                 .body("id", equalTo(stationId))
-                .body("name", equalTo("Pamella Updated Weather Station"));
+                .body("external_id", equalTo("Pamella_QA_001"))
+                .body("name", equalTo("Pamella RestAssured QA Station"));
     }
 
     @Test(dependsOnMethods = {"updateWeatherStation", "getAllWeatherStations", "getWeatherStationById"})
@@ -82,6 +98,13 @@ public class WeatherStationTests {
                 .delete(requestPath)
                 .then()
                 .statusCode(204);
+
+    }
+
+    @Test(dependsOnMethods = "deleteWeatherStation")
+    public void verifyStationDeleted() {
+
+        String requestPath = BasePath.STATIONS_ENDPOINT + "/" + stationId;
 
         BaseRequest.getRequest()
                 .when()
